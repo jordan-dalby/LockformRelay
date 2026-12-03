@@ -17,6 +17,16 @@ Paste your 15 words when prompted; it prints the key (88 characters, covering bo
 
 Keys derived with lockform before 5.0 are shorter (44 characters) and X25519-only. They still decrypt X25519 submissions, but the relay logs a warning at startup and can't decrypt submissions from organizations using post-quantum encryption. Re-derive them, and update the relay **before** upgrading your organization to post-quantum encryption in Lockform (Organization settings → Upgrade to post-quantum encryption).
 
+## After rotating your passphrase
+
+When an admin rotates the organization's passphrase in Lockform (Organization settings → Rotate passphrase), new submissions are encrypted to the new key immediately. Derive a key from the new passphrase with `npx lockform-derive-key` and add it to `LOCKFORM_PRIVATE_KEYS`, keeping the old key as well:
+
+```
+LOCKFORM_PRIVATE_KEYS=<new key>,<old key>
+```
+
+The relay tries each key in turn. Keep the old one because deleting an older submission sends its original ciphertext. Update the variable right after rotating, or new submissions will fail to decrypt until you do.
+
 ## Deploy to Railway
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/lockform-relay)
