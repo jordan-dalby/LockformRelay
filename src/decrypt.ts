@@ -15,12 +15,20 @@ export async function tryDecrypt(
   privateKeys: string[]
 ): Promise<DecryptedSubmission> {
   let lastError: unknown;
+  let missingPostQuantumKey: Error | undefined;
   for (const key of privateKeys) {
     try {
       return await decryptWebhookData({ payload, passphrase: key });
     } catch (err) {
       lastError = err;
+      if (err instanceof Error && err.name === 'MissingPostQuantumKeyError') missingPostQuantumKey = err;
     }
+  }
+  if (missingPostQuantumKey) {
+    throw new Error(
+      `Could not decrypt submission: ${missingPostQuantumKey.message} Then update LOCKFORM_PRIVATE_KEYS.`,
+      { cause: missingPostQuantumKey }
+    );
   }
   throw new Error(
     `Could not decrypt submission with any configured key (${privateKeys.length} tried).`,

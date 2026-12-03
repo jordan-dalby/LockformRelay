@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Self-hosted relay that decrypts Lockform submissions with your own key and fans them out to your integrations. Lockform never holds your key or your integration secrets.",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -18,7 +18,7 @@
     "@hono/node-server": "^1.13.7",
     "better-sqlite3": "^11.8.1",
     "hono": "^4.6.14",
-    "lockform": "^4.1.0",
+    "lockform": "^5.0.0",
     "nodemailer": "^7.0.13"
   },
   "devDependencies": {

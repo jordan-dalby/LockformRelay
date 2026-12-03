@@ -19,6 +19,11 @@ function required(name: string): string {
   return value.trim();
 }
 
+function decodedLength(base64: string): number {
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) return -1;
+  return Buffer.from(base64, 'base64').length;
+}
+
 function parseList(value: string | undefined): string[] {
   if (!value) return [];
   return value
@@ -38,6 +43,20 @@ export function loadEnv(): RelayEnv {
       console.error(
         '[lockform-relay] LOCKFORM_PRIVATE_KEYS looks like a passphrase (contains spaces). ' +
           'Paste the base64 key from `npx lockform-derive-key`, not the 15 words.'
+      );
+      process.exit(1);
+    }
+    const length = decodedLength(key);
+    if (length === 32) {
+      console.warn(
+        '[lockform-relay] WARNING: a LOCKFORM_PRIVATE_KEYS entry is a legacy X25519-only key. ' +
+          'It cannot decrypt submissions from organizations using post-quantum encryption. ' +
+          'Re-derive it with `npx lockform-derive-key` (lockform >= 5.0).'
+      );
+    } else if (length !== 64) {
+      console.error(
+        '[lockform-relay] LOCKFORM_PRIVATE_KEYS contains an invalid key. ' +
+          'Expected the base64 output of `npx lockform-derive-key`.'
       );
       process.exit(1);
     }

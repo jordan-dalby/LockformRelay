@@ -6,14 +6,16 @@ Lockform is end-to-end encrypted, so it can't decrypt your submissions to send t
 
 ## Get your private key
 
-Don't use your 15-word passphrase directly. Derive a base64 key once, locally:
+Don't use your 15-word passphrase directly. Derive a base64 key once, locally, with lockform 5.0 or later:
 
 ```bash
-npm install -g lockform
+npm install -g lockform@latest
 npx lockform-derive-key
 ```
 
-Paste your 15 words when prompted; it prints the key. If you've rotated keys, keep all of them (comma-separated) for the next step.
+Paste your 15 words when prompted; it prints the key (88 characters, covering both post-quantum X-Wing and X25519 submissions). If you've rotated keys, keep all of them (comma-separated) for the next step.
+
+Keys derived with lockform before 5.0 are shorter (44 characters) and X25519-only. They still decrypt X25519 submissions, but the relay logs a warning at startup and can't decrypt submissions from organizations using post-quantum encryption. Re-derive them, and update the relay **before** upgrading your organization to post-quantum encryption in Lockform (Organization settings → Upgrade to post-quantum encryption).
 
 ## Deploy to Railway
 
@@ -21,7 +23,7 @@ Paste your 15 words when prompted; it prints the key. If you've rotated keys, ke
 
 1. Click **Deploy on Railway**.
 2. Fill in the required variables:
-   - `LOCKFORM_PRIVATE_KEYS` - your base64 key(s) from above, comma-separated.
+   - `LOCKFORM_PRIVATE_KEYS` - your base64 key(s) from above (lockform >= 5.0), comma-separated.
    - `WEBHOOK_SECRET` - any random string.
    - `ADMIN_PASSWORD` - min 12 characters.
 3. When it finishes, copy the service's public URL.
@@ -42,7 +44,7 @@ npm test               # optional
 
 | Variable | Required | Notes |
 |----------|----------|-------|
-| `LOCKFORM_PRIVATE_KEYS` | ✅ | Your base64 private key(s), comma-separated. |
+| `LOCKFORM_PRIVATE_KEYS` | ✅ | Your base64 key(s) from `npx lockform-derive-key` (lockform >= 5.0), comma-separated. Legacy pre-5.0 keys work for X25519 submissions only and log a startup warning. |
 | `WEBHOOK_SECRET` | ✅ | Random string. Paste the same value into Lockform. |
 | `ADMIN_PASSWORD` | ✅ | Protects the config API. Min 12 chars. |
 | `ALLOWED_ORIGINS` | - | Origins allowed to configure the relay. Defaults to `https://app.lockform.io`. |
